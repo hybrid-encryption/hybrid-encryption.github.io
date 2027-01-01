@@ -1,30 +1,52 @@
 # Hybrid Cryptography with AES and RSA
 
-## Run it (Python 3.9+)
-    pip install -r requirements.txt
-    python demo.py            # terminal demo
-    streamlit run app.py      # browser demo
-    python -m pytest          # tests
+A file is encrypted with AES-256-GCM, and the AES key is encrypted with the
+receiver's RSA-3072 public key (OAEP, SHA-256). Only the receiver's private key
+can open the package, and any change to the package is detected.
 
-## How it works (explain this to the group)
-Idea: the file goes in a box locked with a fast key (AES). That key is then locked
-with the receiver's padlock (RSA public key). Only the receiver can open the padlock.
+## Setup (Python 3.9+, internet needed once)
+Open a terminal in the project folder.
 
-Sender: new AES key -> encrypt file with AES -> encrypt AES key with public key -> send both.
-Receiver: decrypt AES key with private key -> decrypt file with AES.
+**Windows (PowerShell)**
 
-## Terms
-- **AES-256-GCM**: symmetric cipher; also detects any change to the data.
-- **RSA-OAEP**: public-key encryption with safe randomized padding.
-- **Nonce**: value that must never repeat with the same key. Not secret.
-- **Fingerprint**: short hash of a public key, used to check it was not swapped.
+    py -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt
 
-## Limitation
-The receiver cannot tell who sent the file, because anyone can use a public key.
-A digital signature would solve this.
+**Linux / macOS**
 
-## Likely questions
-- *Why not only RSA?* Slow, and limited to 318 bytes per operation with our settings.
-- *Why not only AES?* Both sides would need the same secret key in advance.
-- *Is the AES key sent openly?* No, only in encrypted form.
-- *Why a new AES key each time?* One leaked key then exposes only one package.
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+
+## Run and test
+Linux / macOS commands are shown. On Windows, replace `.venv/bin/python`
+with `.venv\Scripts\python`.
+
+    .venv/bin/python -m pytest              # automated tests
+    .venv/bin/python demo.py                # terminal demo, attacks, speed
+    .venv/bin/python -m streamlit run app.py   # browser app
+
+The browser app opens at http://localhost:8501. Stop it with Ctrl+C.
+
+## Try the browser app
+1. **Receiver keys:** enter a passphrase, generate keys, download both.
+2. **Sender:** upload the public key and any file, download the package.
+3. **Receiver:** upload the package and private key, enter the passphrase, decrypt.
+4. **Tamper test:** upload the package, download the changed copy, and decrypt it
+   in tab 3. It must be rejected.
+
+## Files
+| File | Purpose |
+|---|---|
+| `hybrid.py` | Key generation, encryption, decryption |
+| `app.py` | Browser interface |
+| `demo.py` | Terminal demonstration |
+| `test_hybrid.py` | Automated tests |
+
+## How it works
+Sender: new AES key and nonce, encrypt the file with AES, encrypt the AES key
+with the public key, and put both in one package. Receiver: recover the AES key
+with the private key, then check and decrypt the file.
+
+## Limitations
+The sender is not authenticated (a digital signature would fix this), and the
+whole file is loaded into memory.

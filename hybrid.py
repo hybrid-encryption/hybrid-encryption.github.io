@@ -54,6 +54,8 @@ def fingerprint(public_pem: bytes) -> str:
 def encrypt(data: bytes, filename: str, public_pem: bytes) -> bytes:
     """Sender: encrypt a file for the owner of public_pem."""
     public_key = serialization.load_pem_public_key(public_pem)
+    if not isinstance(public_key, rsa.RSAPublicKey):
+        raise ValueError("The public key must be an RSA key.")
 
     # 1. Fresh random AES key and nonce for every package
     aes_key = AESGCM.generate_key(bit_length=256)
@@ -89,6 +91,8 @@ def decrypt(package: bytes, private_pem: bytes, passphrase: str):
             private_pem, password=passphrase.encode())
     except (ValueError, TypeError):
         raise DecryptionError("Wrong passphrase or invalid private key file.")
+    if not isinstance(private_key, rsa.RSAPrivateKey):
+        raise DecryptionError("The private key must be an RSA key.")
     try:
         # 1. Recover the AES key  2. Decrypt and check integrity
         aes_key = private_key.decrypt(wrapped_key, _oaep())

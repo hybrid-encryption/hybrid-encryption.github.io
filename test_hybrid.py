@@ -1,5 +1,7 @@
 """Run: python -m pytest"""
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 import hybrid
 
@@ -31,3 +33,17 @@ def test_wrong_key_and_passphrase():
 
 def test_same_file_encrypts_differently():
     assert hybrid.encrypt(b"x", "a", PUBLIC) != hybrid.encrypt(b"x", "a", PUBLIC)
+
+
+def test_non_rsa_keys_rejected():
+    key = ec.generate_private_key(ec.SECP256R1())
+    public = key.public_key().public_bytes(
+        serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    private = key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+        serialization.BestAvailableEncryption(PW.encode()))
+    with pytest.raises(ValueError):
+        hybrid.encrypt(b"x", "a.txt", public)
+    with pytest.raises(hybrid.DecryptionError):
+        hybrid.decrypt(hybrid.encrypt(b"x", "a.txt", PUBLIC), private, PW)
