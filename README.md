@@ -22,10 +22,14 @@ Linux / macOS commands are shown. On Windows, replace `.venv/bin/python`
 with `.venv\Scripts\python`.
 
     .venv/bin/python -m pytest              # automated tests
+    .venv/bin/python cli.py                 # terminal program: your own files
     .venv/bin/python demo.py                # terminal demo, attacks, speed
     .venv/bin/python -m streamlit run app.py   # browser app
 
 The browser app opens at http://localhost:8501. Stop it with Ctrl+C.
+
+## Online version
+https://hybrid-encryption.github.io/
 
 ## Try the browser app
 1. **Receiver keys:** enter a passphrase, generate keys, download both.
@@ -39,6 +43,7 @@ The browser app opens at http://localhost:8501. Stop it with Ctrl+C.
 |---|---|
 | `hybrid.py` | Key generation, encryption, decryption |
 | `app.py` | Browser interface |
+| `cli.py` | Terminal menu for your own files |
 | `demo.py` | Terminal demonstration |
 | `test_hybrid.py` | Automated tests |
 

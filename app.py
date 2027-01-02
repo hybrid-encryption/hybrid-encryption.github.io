@@ -68,7 +68,6 @@ It is a learning project. It does not verify who sent a file.
 
 with st.sidebar:
     st.subheader("Menu")
-    st.warning("Demo app: use test files and keep your private key secret.")
     if st.button("Help", icon=":material/help:", use_container_width=True):
         show_help()
     if st.button("About", icon=":material/info:", use_container_width=True):
