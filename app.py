@@ -42,7 +42,7 @@ def show_help():
 
 **Using the app**
 - **Receiver keys:** enter a passphrase, generate keys and download both.
-- **Sender:** upload the public key and a file, then download the package.
+- **Sender:** upload the public key, choose a file or type a message, then download the package.
 - **Receiver:** upload the package and private key, enter the passphrase and decrypt.
 - **Tamper test:** download a changed package and try to decrypt it. It should fail.
 
@@ -92,20 +92,30 @@ with keys_tab:
 
 with send_tab:
     pub = st.file_uploader("Receiver's public key", type="pem", key="pub")
-    doc = st.file_uploader("File to encrypt", key="doc")
-    if pub and doc:
+    kind = st.radio("What do you want to encrypt?", ["File", "Message"],
+                    horizontal=True)
+    content, name = None, ""
+    if kind == "File":
+        doc = st.file_uploader("File to encrypt", key="doc")
+        if doc:
+            content, name = doc.getvalue(), doc.name
+    else:
+        text = st.text_area("Secret message")
+        if text:
+            content, name = text.encode(), "message.txt"
+    if pub and content is not None:
         try:
             public_pem = pub.getvalue()
             st.write("Check this fingerprint with the receiver:")
             st.code(hybrid.fingerprint(public_pem))
-            package = hybrid.encrypt(doc.getvalue(), doc.name, public_pem)
+            package = hybrid.encrypt(content, name, public_pem)
             _, wrapped, nonce, cipher = hybrid.split_package(package)
             st.write(f"Wrapped AES key ({len(wrapped)} bytes), first 32 shown:")
             st.code(wrapped[:32].hex())
             st.write("Encrypted data, first 32 bytes:")
             st.code(cipher[:32].hex())
             st.download_button("Download encrypted package", package,
-                               doc.name + ".hyb")
+                               name + ".hyb")
         except ValueError:
             st.error("That is not a valid public key.")
 
@@ -117,6 +127,9 @@ with receive_tab:
         try:
             name, data = hybrid.decrypt(pkg.getvalue(), priv.getvalue(), pw2)
             st.success(f"Recovered {name}. Integrity check passed.")
+            if name == "message.txt":
+                st.write("Decrypted message:")
+                st.code(data.decode(errors="replace"), language=None)
             st.download_button("Download original file", data, name)
         except hybrid.DecryptionError as e:
             st.error(str(e))

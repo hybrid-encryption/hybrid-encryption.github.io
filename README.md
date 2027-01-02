@@ -43,12 +43,12 @@ https://hybrid-encryption.github.io/
 |---|---|
 | `hybrid.py` | Key generation, encryption, decryption |
 | `app.py` | Browser interface |
-| `cli.py` | Terminal menu for your own files |
+| `cli.py` | Terminal menu for your own files and messages |
 | `demo.py` | Terminal demonstration |
 | `test_hybrid.py` | Automated tests |
 
 ## How it works
-Sender: new AES key and nonce, encrypt the file with AES, encrypt the AES key
+Sender: new AES key and nonce, encrypt the file or message with AES, encrypt the AES key
 with the public key, and put both in one package. Receiver: recover the AES key
 with the private key, then check and decrypt the file.
 

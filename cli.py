@@ -48,12 +48,25 @@ def encrypt_file():
     save(source + ".hyb", package)
 
 
+def encrypt_message():
+    message = input("Type your secret message: ")
+    if not message:
+        print("The message is empty.")
+        return
+    public_pem = read(ask_path("Receiver's public key", "public.pem"))
+    package = hybrid.encrypt(message.encode(), "message.txt", public_pem)
+    print("Fingerprint:", hybrid.fingerprint(public_pem))
+    save("message.hyb", package)
+
+
 def decrypt_file():
     package = read(ask_path("Encrypted .hyb file"))
     private_pem = read(ask_path("Your private key", "private.pem"))
     passphrase = getpass.getpass("Passphrase: ")
     name, data = hybrid.decrypt(package, private_pem, passphrase)
     print("Integrity check passed.")
+    if name == "message.txt":
+        print("\nDecrypted message:", data.decode(errors="replace"))
     save("decrypted_" + name, data)
 
 
@@ -68,19 +81,21 @@ def tamper_file():
 
 def main():
     actions = {"1": make_keys, "2": encrypt_file,
-               "3": decrypt_file, "4": tamper_file}
+               "3": decrypt_file, "4": tamper_file,
+               "5": encrypt_message}
     while True:
         print("\n=== Hybrid Encryption (AES-256 + RSA-3072) ===\n"
               "1. Create receiver keys\n2. Encrypt a file\n"
-              "3. Decrypt a file\n4. Tamper test\n5. Exit")
+              "3. Decrypt a file\n4. Tamper test\n"
+              "5. Encrypt a message\n6. Exit")
         try:
-            choice = input("Choose 1-5: ").strip()
-            if choice == "5":
+            choice = input("Choose 1-6: ").strip()
+            if choice == "6":
                 break
             if choice in actions:
                 actions[choice]()
             else:
-                print("Please enter a number from 1 to 5.")
+                print("Please enter a number from 1 to 6.")
         except (KeyboardInterrupt, EOFError):
             print()
             break
